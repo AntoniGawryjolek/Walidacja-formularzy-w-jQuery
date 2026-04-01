@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formularz Rejestracji</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .form-container {
+            background-color: #fff;
+            padding: 20px 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            width: 300px;
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        input:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+        .error-msg {
+            color: red;
+            font-size: 0.85em;
+            margin-top: 5px;
+            display: none;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+<div class="form-container">
+    <h2>Rejestracja</h2>
+    <form id="registrationForm">
+        <div class="form-group">
+            <label for="name">Imię</label>
+            <input type="text" id="name" placeholder="Wpisz swoje imię">
+            <div class="error-msg" id="nameError">Imię nie może być puste.</div>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" placeholder="Wpisz swój email">
+            <div class="error-msg" id="emailError">Podaj poprawny adres email.</div>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Hasło</label>
+            <input type="password" id="password" placeholder="Minimum 6 znaków">
+            <div class="error-msg" id="passwordError">Hasło musi mieć co najmniej 6 znaków.</div>
+        </div>
+
+        <div class="form-group">
+            <label for="confirmPassword">Potwierdź hasło</label>
+            <input type="password" id="confirmPassword" placeholder="Powtórz hasło">
+            <div class="error-msg" id="confirmPasswordError">Hasła nie są identyczne.</div>
+        </div>
+
+        <button type="submit" id="submitBtn" disabled>Zarejestruj</button>
+    </form>
+</div>
+
+<script>
+    $(document).ready(function() {
+        let isNameValid = false;
+        let isEmailValid = false;
+        let isPasswordValid = false;
+        let isConfirmPasswordValid = false;
+
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        function updateSubmitButton() {
+            if (isNameValid && isEmailValid && isPasswordValid && isConfirmPasswordValid) {
+                $('#submitBtn').prop('disabled', false);
+            } else {
+                $('#submitBtn').prop('disabled', true);
+            }
+        }
+
+        $('#name').on('keyup', function() {
+            const nameValue = $(this).val().trim();
+            if (nameValue.length === 0) {
+                $('#nameError').text('Imię nie może być puste.').show();
+                isNameValid = false;
+            } else {
+                $('#nameError').hide();
+                isNameValid = true;
+            }
+            updateSubmitButton();
+        });
+
+        $('#email').on('keyup', function() {
+            const emailValue = $(this).val().trim();
+            if (emailValue.length === 0) {
+                $('#emailError').text('Email nie może być pusty.').show();
+                isEmailValid = false;
+            } else if (!isValidEmail(emailValue)) {
+                $('#emailError').text('Podaj poprawny adres email.').show();
+                isEmailValid = false;
+            } else {
+                $('#emailError').hide();
+                isEmailValid = true;
+            }
+            updateSubmitButton();
+        });
+
+        $('#password').on('keyup', function() {
+            const passwordValue = $(this).val();
+            if (passwordValue.length === 0) {
+                $('#passwordError').text('Hasło nie może być puste.').show();
+                isPasswordValid = false;
+            } else if (passwordValue.length < 6) {
+                $('#passwordError').text('Hasło musi mieć co najmniej 6 znaków.').show();
+                isPasswordValid = false;
+            } else {
+                $('#passwordError').hide();
+                isPasswordValid = true;
+            }
+
+            if ($('#confirmPassword').val().length > 0) {
+                $('#confirmPassword').trigger('keyup'); 
+            }
+            
+            updateSubmitButton();
+        });
+
+        $('#confirmPassword').on('keyup', function() {
+            const confirmPasswordValue = $(this).val();
+            const passwordValue = $('#password').val();
+            
+            if (confirmPasswordValue.length === 0) {
+                $('#confirmPasswordError').text('Musisz potwierdzić hasło.').show();
+                isConfirmPasswordValid = false;
+            } else if (confirmPasswordValue !== passwordValue) {
+                $('#confirmPasswordError').text('Hasła nie są identyczne.').show();
+                isConfirmPasswordValid = false;
+            } else {
+                $('#confirmPasswordError').hide();
+                isConfirmPasswordValid = true;
+            }
+            updateSubmitButton();
+        });
+
+        $('#registrationForm').on('submit', function(e) {
+            e.preventDefault();
+            alert('Formularz został pomyślnie zweryfikowany i wysłany!');
+        });
+    });
+</script>
+
+</body>
+</html>
